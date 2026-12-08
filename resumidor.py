@@ -1,13 +1,3 @@
-"""Resume un texto en tres puntos clave.
-
-Solo usa cliente.py y contrato.py: no sabe nada de OpenAI ni de Anthropic.
-
-Uso:
-    python3 resumidor.py "texto a resumir"
-    python3 resumidor.py --modelo potente "texto"
-    cat texto.txt | python3 resumidor.py
-"""
-
 import argparse
 import sys
 

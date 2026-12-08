@@ -12,20 +12,12 @@ source .venv/bin/activate
 pip install openai anthropic python-dotenv
 ```
 
-Archivo `.env`:
-
-```ini
-OPENAI_API_KEY=<tu clave del curso>
-OPENAI_BASE_URL=https://ai.commitacademy.io/v1
-ANTHROPIC_API_KEY=<tu clave del curso>
-ANTHROPIC_BASE_URL=https://ai.commitacademy.io
-```
 
 ## Uso
 
 ```bash
-python3 resumidor.py "texto a resumir"                     # modelo lógico "rapido"
-python3 resumidor.py --modelo potente "texto a resumir"    # chaos y, si falla, Anthropic
+python3 resumidor.py "texto a resumir"                     
+python3 resumidor.py --modelo potente "texto a resumir"   
 ```
 
 ## Estructura
@@ -90,5 +82,3 @@ funciones (`crear_respuesta`, `crear_error`), para que todos tengan la misma for
    `contrato.crear_respuesta(...)` si funciona o `contrato.crear_error(...)` si falla.
 2. Registrarlo en `ADAPTADORES` de `cliente.py` (una línea).
 3. Seguir los pasos anteriores con `"format": "<formato>"`.
-
-`resumidor.py` no cambia en ningún caso.

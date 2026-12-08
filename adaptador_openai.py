@@ -1,9 +1,3 @@
-"""Adaptador para destinos con formato OpenAI.
-
-Traduce entre el contrato propio (ver contrato.py) y la API de OpenAI.
-Es el ÚNICO archivo que conoce la librería `openai`.
-"""
-
 import openai
 from openai import OpenAI
 import contrato
@@ -13,8 +7,6 @@ MOTIVOS = {"stop": "completo", "length": "cortado"}
 
 
 def llamar(url, clave, modelo, sistema, mensajes, max_tokens, timeout):
-    # 1. Traducir los mensajes del contrato al formato de OpenAI.
-    #    En OpenAI, las instrucciones de sistema van como un mensaje más.
     mensajes_openai = []
     if sistema:
         mensajes_openai.append({"role": "system", "content": sistema})
@@ -37,7 +29,6 @@ def llamar(url, clave, modelo, sistema, mensajes, max_tokens, timeout):
         pasajero = e.status_code == 429 or e.status_code >= 500
         return contrato.crear_error(f"HTTP {e.status_code}", pasajero)
 
-    # 3. Traducir la respuesta de OpenAI al contrato.
     eleccion = r.choices[0]
     return contrato.crear_respuesta(
         texto=eleccion.message.content or "",
