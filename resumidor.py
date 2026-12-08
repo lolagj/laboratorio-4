@@ -1,6 +1,6 @@
 """Resume un texto en tres puntos clave.
 
-Solo usa cliente.py: no sabe nada de OpenAI ni de Anthropic.
+Solo usa cliente.py y contrato.py: no sabe nada de OpenAI ni de Anthropic.
 
 Uso:
     python3 resumidor.py "texto a resumir"
@@ -12,6 +12,7 @@ import argparse
 import sys
 
 import cliente
+import contrato
 
 parser = argparse.ArgumentParser(description="Resume un texto en tres puntos clave.")
 parser.add_argument("texto", nargs="*", help="texto a resumir (o por la entrada estándar)")
@@ -35,7 +36,7 @@ try:
     r = cliente.pedir(
         modelo=args.modelo,
         sistema="Resume el texto en tres puntos clave.",
-        mensajes=[{"rol": "usuario", "texto": texto}],
+        mensajes=[contrato.crear_mensaje("usuario", texto)],
         max_tokens=args.max_tokens,
         timeout=args.timeout,
     )

@@ -1,19 +1,7 @@
 """Cliente propio: la aplicación solo habla con este archivo.
 
-CONTRATO
---------
-Petición:  pedir(modelo, mensajes, sistema=None, max_tokens=500, timeout=30)
-    modelo    -> modelo LÓGICO de la aplicación ("rapido", "potente"...)
-    mensajes  -> lista de {"rol": "usuario" | "asistente", "texto": "..."}
-    sistema   -> instrucciones generales (opcional)
-
-Respuesta: siempre un diccionario con estas claves, venga de donde venga:
-    "texto"           -> lo que ha contestado el modelo
-    "motivo"          -> "completo", "cortado" (tope de tokens) u "otro"
-    "tokens_entrada"  -> tokens de la petición
-    "tokens_salida"   -> tokens de la respuesta
-    "modelo"          -> modelo real que respondió
-    "destino"         -> destino de config.json que respondió
+Lee config.json, elige el adaptador de cada destino y aplica el plan de fallbacks.
+El formato de peticiones y respuestas está en contrato.py.
 
 Si nada funciona, lanza RuntimeError con un mensaje de una línea.
 """
@@ -26,6 +14,7 @@ from dotenv import load_dotenv
 
 import adaptador_anthropic
 import adaptador_openai
+import contrato
 
 load_dotenv()
 
@@ -73,7 +62,7 @@ def pedir(modelo, mensajes, sistema=None, max_tokens=500, timeout=30):
         )
 
         # Éxito: añadimos el destino y devolvemos la respuesta del contrato.
-        if "error" not in r:
+        if not contrato.es_error(r):
             r["destino"] = nombre_destino
             return r
 

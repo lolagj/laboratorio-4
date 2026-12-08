@@ -33,17 +33,21 @@ python3 resumidor.py --modelo potente "texto a resumir"    # chaos y, si falla, 
 | Archivo | Qué hace |
 |---|---|
 | `resumidor.py` | La aplicación. Solo usa `cliente.py` |
-| `cliente.py` | El contrato y el plan de fallbacks |
+| `contrato.py` | El contrato: formato de mensajes, respuestas y errores |
+| `cliente.py` | Elige destino y adaptador, y aplica el plan de fallbacks |
 | `adaptador_openai.py` | Traduce entre el contrato y la API de OpenAI |
 | `adaptador_anthropic.py` | Traduce entre el contrato y la API de Anthropic |
 | `config.json` | Qué modelo real hay detrás de cada modelo lógico, en orden |
 
 ## El contrato
 
+Está definido en `contrato.py`. Las respuestas y los errores se crean siempre con sus
+funciones (`crear_respuesta`, `crear_error`), para que todos tengan la misma forma.
+
 **Petición:** `cliente.pedir(modelo, mensajes, sistema=None, max_tokens=500, timeout=30)`
 
 - `modelo`: modelo lógico de `config.json` (`"rapido"`, `"potente"`…).
-- `mensajes`: lista de `{"rol": "usuario" | "asistente", "texto": "..."}`.
+- `mensajes`: lista de mensajes creados con `contrato.crear_mensaje(rol, texto)`, con `rol` igual a `"usuario"` o `"asistente"`.
 - `sistema`: instrucciones generales (opcional).
 
 **Respuesta:** siempre el mismo diccionario, venga del proveedor que venga:
@@ -83,7 +87,7 @@ python3 resumidor.py --modelo potente "texto a resumir"    # chaos y, si falla, 
 
 1. Crear `adaptador_<formato>.py` con una función
    `llamar(url, clave, modelo, sistema, mensajes, max_tokens, timeout)`. Debe devolver
-   el diccionario del contrato (sin `destino`) o `{"error": "...", "pasajero": True/False}`.
+   `contrato.crear_respuesta(...)` si funciona o `contrato.crear_error(...)` si falla.
 2. Registrarlo en `ADAPTADORES` de `cliente.py` (una línea).
 3. Seguir los pasos anteriores con `"format": "<formato>"`.
 

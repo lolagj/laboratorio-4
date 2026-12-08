@@ -1,11 +1,12 @@
 """Adaptador para destinos con formato Anthropic.
 
-Traduce entre el contrato propio (ver cliente.py) y la API de Anthropic.
+Traduce entre el contrato propio (ver contrato.py) y la API de Anthropic.
 Es el ÚNICO archivo que conoce la librería `anthropic`.
 """
 
 import anthropic
 from anthropic import Anthropic
+import contrato
 
 # Motivos de parada de Anthropic -> motivos del contrato
 MOTIVOS = {"end_turn": "completo", "stop_sequence": "completo", "max_tokens": "cortado"}
@@ -34,18 +35,18 @@ def llamar(url, clave, modelo, sistema, mensajes, max_tokens, timeout):
         r = client.messages.create(**parametros)
     except anthropic.APIConnectionError as e:       # incluye los timeouts
         tipo = "timeout" if isinstance(e, anthropic.APITimeoutError) else "error de conexión"
-        return {"error": tipo, "pasajero": True}
+        return contrato.crear_error(tipo, pasajero=True)
     except anthropic.APIStatusError as e:
         pasajero = e.status_code == 429 or e.status_code >= 500
-        return {"error": f"HTTP {e.status_code}", "pasajero": pasajero}
+        return contrato.crear_error(f"HTTP {e.status_code}", pasajero)
 
     # 3. Traducir la respuesta de Anthropic al contrato.
     #    El texto viene repartido en bloques: juntamos los de tipo "text".
     texto = "".join(b.text for b in r.content if b.type == "text")
-    return {
-        "texto": texto,
-        "motivo": MOTIVOS.get(r.stop_reason, "otro"),
-        "tokens_entrada": r.usage.input_tokens,
-        "tokens_salida": r.usage.output_tokens,
-        "modelo": r.model or modelo,
-    }
+    return contrato.crear_respuesta(
+        texto=texto,
+        motivo=MOTIVOS.get(r.stop_reason, "otro"),
+        tokens_entrada=r.usage.input_tokens,
+        tokens_salida=r.usage.output_tokens,
+        modelo=r.model or modelo,
+    )
